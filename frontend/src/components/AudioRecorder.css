@@ -1,0 +1,89 @@
+.audio-recorder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--bg-border);
+  width: 100%;
+}
+
+.waveform {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 80px;
+  width: 100%;
+}
+.waveform-bar {
+  width: 4px;
+  background: var(--bg-border);
+  border-radius: 2px;
+  transition: height 0.1s ease, background 0.3s;
+  min-height: 4px;
+}
+.waveform.active .waveform-bar {
+  background: var(--primary-light);
+  box-shadow: 0 0 6px rgba(99, 102, 241, 0.5);
+  animation: waveIdle 1.5s ease-in-out infinite;
+}
+@keyframes waveIdle {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+.recorder-timer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.timer-display {
+  font-family: 'Outfit', monospace;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: color 0.3s;
+}
+.timer-display.recording { color: var(--danger); }
+.rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: pulse 1s ease infinite;
+}
+.timer-max { color: var(--text-muted); font-size: 1rem; }
+
+.recorder-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+.audio-playback {
+  width: 100%;
+  border-radius: var(--radius-md);
+  filter: invert(1) hue-rotate(180deg);
+}
+.recorder-actions {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+}
+.recorder-actions .btn { flex: 1; }
+
+.recorder-error {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: var(--radius-md);
+  color: var(--danger);
+  font-size: 0.9rem;
+}
