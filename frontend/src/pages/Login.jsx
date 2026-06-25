@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { ArrowRight, Target } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useAuth } from '../context/AuthContext';
 import './Auth.css';
 
 export default function Login() {
@@ -11,12 +12,12 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setLoading(true);
     try {
       await login(email, password);
-      toast.success('Welcome back!');
+      toast.success('Welcome back.');
       navigate('/dashboard');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Login failed');
@@ -27,36 +28,31 @@ export default function Login() {
 
   return (
     <div className="auth-page">
-      <div className="auth-bg" />
+      <div className="auth-bg" aria-hidden="true" />
       <div className="auth-card card-glass fade-in">
         <div className="auth-logo">
-          <span>🎓</span>
-          <span style={{ fontFamily: 'Outfit, sans-serif', fontWeight: 800, fontSize: '1.4rem' }}>
-            IELTS<span style={{ color: 'var(--primary-light)' }}>Pro</span>
-          </span>
+          <span className="auth-mark"><Target aria-hidden="true" /></span>
+          <span>IELTS Master AI</span>
         </div>
-        <h1 className="heading-md" style={{ marginBottom: '0.5rem' }}>Welcome back</h1>
-        <p className="text-muted" style={{ marginBottom: '2rem' }}>Sign in to continue your IELTS preparation</p>
+        <h1 className="heading-md">Welcome back</h1>
+        <p className="text-muted">Continue your IELTS preparation studio.</p>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          <div className="form-group">
-            <label className="label" htmlFor="email">Email</label>
-            <input id="email" type="email" className="input" placeholder="you@example.com"
-              value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-          </div>
-          <div className="form-group">
-            <label className="label" htmlFor="password">Password</label>
-            <input id="password" type="password" className="input" placeholder="••••••••"
-              value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
-          </div>
+        <form onSubmit={handleSubmit} className="auth-form">
+          <label className="form-group" htmlFor="email">
+            <span className="label">Email</span>
+            <input id="email" type="email" className="input" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" />
+          </label>
+          <label className="form-group" htmlFor="password">
+            <span className="label">Password</span>
+            <input id="password" type="password" className="input" placeholder="Your password" value={password} onChange={(event) => setPassword(event.target.value)} required autoComplete="current-password" />
+          </label>
           <button id="login-submit-btn" type="submit" className="btn btn-primary btn-lg" disabled={loading}>
-            {loading ? <><span className="spinner" style={{ width: 18, height: 18, borderWidth: 2 }} /> Signing in...</> : 'Sign In →'}
+            {loading ? <><span className="spinner" style={{ width: 18, height: 18, borderWidth: 2 }} /> Signing in...</> : <>Sign in <ArrowRight aria-hidden="true" /></>}
           </button>
         </form>
 
-        <p className="text-muted text-center" style={{ marginTop: '1.5rem', fontSize: '0.9rem' }}>
-          Don't have an account?{' '}
-          <Link to="/register" style={{ color: 'var(--primary-light)', fontWeight: 600 }}>Create one free</Link>
+        <p className="auth-switch">
+          New here? <Link to="/register">Create a free account</Link>
         </p>
       </div>
     </div>

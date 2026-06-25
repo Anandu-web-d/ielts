@@ -1,41 +1,53 @@
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
 } from 'recharts';
 
 const SKILL_COLORS = {
-  reading: '#22d3ee',
-  listening: '#a78bfa',
-  writing: '#34d399',
-  speaking: '#fb923c',
+  reading: '#0f8ca8',
+  listening: '#7c3aed',
+  writing: '#07966d',
+  speaking: '#ea580c',
 };
 
 function mergeHistoryByDate(scoreHistory) {
   const dateMap = {};
-  for (const [skill, entries] of Object.entries(scoreHistory)) {
+  for (const [skill, entries = []] of Object.entries(scoreHistory || {})) {
     entries.forEach((entry) => {
-      const date = new Date(entry.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
-      if (!dateMap[date]) dateMap[date] = { date };
-      dateMap[date][skill] = entry.score;
+      const rawDate = entry.date || entry.createdAt;
+      if (!rawDate) return;
+      const date = new Date(rawDate);
+      const key = date.toISOString().slice(0, 10);
+      if (!dateMap[key]) {
+        dateMap[key] = {
+          key,
+          date: date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }),
+          sortValue: date.getTime(),
+        };
+      }
+      dateMap[key][skill] = entry.score;
     });
   }
-  return Object.values(dateMap).sort((a, b) => new Date(a.date) - new Date(b.date));
+  return Object.values(dateMap)
+    .sort((a, b) => a.sortValue - b.sortValue)
+    .map(({ sortValue, ...item }) => item);
 }
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{
-      background: 'var(--bg-card)',
-      border: '1px solid var(--bg-border)',
-      borderRadius: '8px',
-      padding: '0.75rem 1rem',
-      fontSize: '0.85rem',
-    }}>
-      <p style={{ color: 'var(--text-secondary)', marginBottom: '0.4rem', fontWeight: 600 }}>{label}</p>
-      {payload.map((p) => (
-        <p key={p.dataKey} style={{ color: p.color, margin: '2px 0' }}>
-          {p.dataKey.charAt(0).toUpperCase() + p.dataKey.slice(1)}: <strong>{p.value}</strong>
-        </p>
+    <div className="chart-tooltip">
+      <p>{label}</p>
+      {payload.map((item) => (
+        <span key={item.dataKey} style={{ color: item.color }}>
+          {item.dataKey.charAt(0).toUpperCase() + item.dataKey.slice(1)}: <strong>{item.value}</strong>
+        </span>
       ))}
     </div>
   );
@@ -43,32 +55,31 @@ const CustomTooltip = ({ active, payload, label }) => {
 
 export default function ProgressChart({ scoreHistory = {} }) {
   const data = mergeHistoryByDate(scoreHistory);
-  const hasData = data.length > 0;
 
-  if (!hasData) {
+  if (!data.length) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 220, color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-        Complete a test to see your progress chart
+      <div className="chart-empty">
+        Complete a test to see your progress chart.
       </div>
     );
   }
 
   return (
-    <ResponsiveContainer width="100%" height={220}>
-      <LineChart data={data} margin={{ top: 5, right: 20, left: -20, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--bg-border)" />
-        <XAxis dataKey="date" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
-        <YAxis domain={[0, 9]} tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
+    <ResponsiveContainer width="100%" height={260}>
+      <LineChart data={data} margin={{ top: 14, right: 20, left: -18, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="4 4" stroke="var(--bg-border)" vertical={false} />
+        <XAxis dataKey="date" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} axisLine={false} tickLine={false} />
+        <YAxis domain={[0, 9]} tick={{ fill: 'var(--text-muted)', fontSize: 12 }} axisLine={false} tickLine={false} />
         <Tooltip content={<CustomTooltip />} />
         <Legend wrapperStyle={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }} />
-        {Object.keys(SKILL_COLORS).map((skill) => (
+        {Object.entries(SKILL_COLORS).map(([skill, color]) => (
           <Line
             key={skill}
             type="monotone"
             dataKey={skill}
-            stroke={SKILL_COLORS[skill]}
-            strokeWidth={2.5}
-            dot={{ fill: SKILL_COLORS[skill], strokeWidth: 0, r: 4 }}
+            stroke={color}
+            strokeWidth={3}
+            dot={{ fill: color, strokeWidth: 0, r: 4 }}
             activeDot={{ r: 6, strokeWidth: 0 }}
             connectNulls
           />

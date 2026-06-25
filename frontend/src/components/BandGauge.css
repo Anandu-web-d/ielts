@@ -1,51 +1,85 @@
 .band-gauge {
+  min-height: 210px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 1.25rem 1rem;
-  transition: transform var(--transition-base);
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px;
 }
-.band-gauge:hover { transform: translateY(-4px); }
 
 .gauge-header {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  gap: 8px;
 }
-.gauge-icon { font-size: 1.1rem; }
-.gauge-label { font-weight: 600; font-size: 0.9rem; color: var(--text-secondary); text-transform: capitalize; }
+
+.gauge-icon {
+  display: inline-flex;
+}
+
+.gauge-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.gauge-label {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 850;
+}
 
 .gauge-svg-wrapper {
   position: relative;
   width: 120px;
   display: flex;
-  flex-direction: column;
   align-items: center;
+  justify-content: center;
 }
-.gauge-svg { width: 100%; overflow: visible; }
+
+.gauge-svg {
+  width: 100%;
+  overflow: visible;
+}
 
 .gauge-score-display {
   position: absolute;
-  bottom: -4px;
+  bottom: -2px;
   display: flex;
   align-items: baseline;
-  gap: 2px;
+  gap: 3px;
 }
+
 .gauge-score {
-  font-family: 'Outfit', sans-serif;
   font-size: 2rem;
-  font-weight: 800;
+  font-weight: 850;
   line-height: 1;
 }
-.gauge-max { font-size: 0.75rem; color: var(--text-muted); }
+
+.gauge-max {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
 
 .gauge-footer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.15rem;
-  margin-top: 0.5rem;
+  gap: 2px;
+  text-align: center;
 }
-.gauge-band-label { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
-.gauge-count { font-size: 0.72rem; color: var(--text-muted); }
+
+.gauge-band-label {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.gauge-count {
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+}

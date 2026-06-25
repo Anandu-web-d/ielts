@@ -25,7 +25,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 25 * 1024 * 1024 }, // 25MB max
+  limits: { fileSize: 25 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowed = ['.webm', '.mp4', '.mp3', '.wav', '.m4a', '.ogg'];
     const ext = path.extname(file.originalname).toLowerCase();
@@ -58,7 +58,7 @@ router.post('/', protect, upload.single('audio'), async (req, res) => {
   });
 
   // Return immediately with pending ID
-  res.status(202).json({ _id: submission._id, status: 'pending', message: 'Transcribing and evaluating...' });
+  res.status(202).json({ _id: submission._id, status: 'pending', message: 'Transcribing and evaluating…' });
 
   // Evaluate asynchronously
   setImmediate(async () => {
@@ -81,6 +81,13 @@ router.post('/', protect, upload.single('audio'), async (req, res) => {
         strongPoints: result.strongPoints,
         improvements: result.improvements,
         vocabularySuggestions: result.vocabularySuggestions,
+        // Extra enriched fields stored in breakdown
+        breakdown: {
+          fluencyMetrics: result.fluencyMetrics,
+          sampleBand7Answer: result.sampleBand7Answer,
+          pronunciationTips: result.pronunciationTips,
+          grammarPatterns: result.grammarPatterns,
+        },
       });
 
       // Update user band score
@@ -95,6 +102,24 @@ router.post('/', protect, upload.single('audio'), async (req, res) => {
       await Submission.findByIdAndUpdate(submission._id, { status: 'error' });
     }
   });
+});
+
+// GET /api/speaking/status/:id — poll evaluation status
+router.get('/status/:id', protect, async (req, res) => {
+  const submission = await Submission.findOne({ _id: req.params.id, user: req.user._id })
+    .select('status bandScore subscores overallFeedback transcript');
+  if (!submission) return res.status(404).json({ message: 'Not found' });
+  res.json(submission);
+});
+
+// GET /api/speaking/history — user's speaking history
+router.get('/history', protect, async (req, res) => {
+  const submissions = await Submission.find({ user: req.user._id, skill: 'speaking', status: 'complete' })
+    .sort({ createdAt: -1 })
+    .limit(20)
+    .populate('test', 'title speakingTopic')
+    .select('bandScore subscores createdAt transcript timeTaken test breakdown');
+  res.json(submissions);
 });
 
 module.exports = router;

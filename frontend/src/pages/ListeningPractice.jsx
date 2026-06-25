@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import axiosInstance from '../api/axiosInstance';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Headphones, Send, TrendingUp, Volume2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import axiosInstance from '../api/axiosInstance';
 import './Practice.css';
 
 export default function ListeningPractice() {
@@ -10,23 +11,33 @@ export default function ListeningPractice() {
   const [answers, setAnswers] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [audioStarted, setAudioStarted] = useState(false);
+  const [myStats, setMyStats] = useState(null);
   const audioRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    axiosInstance.get('/tests?skill=listening').then((r) => setTests(r.data)).catch(console.error);
+    axiosInstance.get('/tests?skill=listening').then((res) => setTests(res.data)).catch(console.error);
+    axiosInstance.get('/metrics/listening').then((res) => setMyStats(res.data)).catch(() => null);
   }, []);
 
-  const startTest = (test) => { setSelected(test); setAnswers({}); setAudioStarted(false); };
-  const setAnswer = (qNum, val) => setAnswers((a) => ({ ...a, [String(qNum)]: val }));
+  const startTest = (test) => {
+    setSelected(test);
+    setAnswers({});
+    setAudioStarted(false);
+  };
+
+  const setAnswer = (questionNumber, value) => setAnswers((items) => ({ ...items, [String(questionNumber)]: value }));
 
   const handleSubmit = async () => {
+    if (!selected) return;
     setSubmitting(true);
     try {
       const { data } = await axiosInstance.post('/submissions', {
-        testId: selected._id, skill: 'listening', answers,
+        testId: selected._id,
+        skill: 'listening',
+        answers,
       });
-      toast.success('Submitted!');
+      toast.success('Listening answers submitted.');
       navigate(`/results/${data._id}`);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Submission failed');
@@ -37,22 +48,56 @@ export default function ListeningPractice() {
   if (!selected) {
     return (
       <div className="practice-page fade-in">
-        <div className="practice-header">
-          <span className="badge badge-listening" style={{ marginBottom: '0.5rem', display: 'inline-flex' }}>🎧 Listening Practice</span>
-          <h1 className="heading-lg">Choose a Listening Test</h1>
-          <p className="text-muted">Fill-blank and MCQ questions. Play audio once only in real exam conditions.</p>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          {tests.map((t) => (
-            <button key={t._id} className="test-selector card" onClick={() => startTest(t)} id={`listening-test-${t._id}`}>
-              <div>
-                <div className="flex gap-2" style={{ marginBottom: '0.5rem' }}>
-                  <span className={`badge badge-${t.difficulty === 'hard' ? 'danger' : t.difficulty === 'easy' ? 'success' : 'warning'}`}>{t.difficulty}</span>
-                  <span className="text-muted text-sm">🎯 {t.listeningQuestions?.length || 0} questions</span>
-                </div>
-                <h3 className="heading-sm">{t.title}</h3>
+        <header className="practice-hero">
+          <span className="eyebrow">
+            <Headphones aria-hidden="true" />
+            Listening lab
+          </span>
+          <h1 className="heading-lg">Choose a Listening test.</h1>
+          <p className="text-muted">Practice with fill-blank and multiple-choice questions, realistic audio restrictions, and spelling-aware review.</p>
+        </header>
+
+        {myStats?.totalAttempts > 0 && (
+          <div className="mini-stats-panel">
+            <div className="mini-stat">
+              <TrendingUp size={16} />
+              <span>Avg Band</span>
+              <strong>{myStats.avgBandScore ?? '--'}</strong>
+            </div>
+            <div className="mini-stat">
+              <Headphones size={16} />
+              <span>Tests Done</span>
+              <strong>{myStats.totalAttempts}</strong>
+            </div>
+            {myStats.avgAccuracy != null && (
+              <div className="mini-stat">
+                <span>Accuracy</span>
+                <strong>{myStats.avgAccuracy}%</strong>
               </div>
-              <span style={{ color: 'var(--listening-color)', fontSize: '1.5rem' }}>→</span>
+            )}
+            {myStats.spellingErrors > 0 && (
+              <div className="mini-stat" style={{ color: 'var(--danger)' }}>
+                <span>Spelling errors</span>
+                <strong>{myStats.spellingErrors}</strong>
+              </div>
+            )}
+            <Link to="/metrics" className="mini-stat-link">
+              Full Analytics →
+            </Link>
+          </div>
+        )}
+
+        <div className="test-list">
+          {tests.map((test) => (
+            <button key={test._id} className="test-selector card" onClick={() => startTest(test)} id={`listening-test-${test._id}`} type="button">
+              <div>
+                <div className="selector-meta">
+                  <span className={`badge badge-${test.difficulty === 'hard' ? 'danger' : test.difficulty === 'easy' ? 'success' : 'warning'}`}>{test.difficulty}</span>
+                  <span>{test.listeningQuestions?.length || 0} questions</span>
+                </div>
+                <h2>{test.title}</h2>
+              </div>
+              <ArrowRight aria-hidden="true" />
             </button>
           ))}
         </div>
@@ -65,46 +110,44 @@ export default function ListeningPractice() {
 
   return (
     <div className="practice-page fade-in">
-      <div className="writing-toolbar">
-        <span className="heading-sm">{selected.title}</span>
-        <span className="text-muted text-sm">{progress}/{total} answered</span>
-      </div>
-      <div className="progress-bar-track" style={{ marginBottom: '1.5rem' }}>
-        <div className="progress-bar-fill" style={{ width: `${(progress / total) * 100}%`, background: 'var(--listening-color)' }} />
-      </div>
-
-      {/* Audio Player */}
-      <div className="card audio-section">
-        <h3 className="heading-sm" style={{ marginBottom: '1rem', color: 'var(--listening-color)' }}>🎧 Audio Recording</h3>
-        <audio ref={audioRef} controls src={selected.audioUrl} className="audio-player"
-          onPlay={() => setAudioStarted(true)} id="listening-audio" />
-        {!audioStarted && (
-          <p className="text-muted text-sm" style={{ marginTop: '0.75rem' }}>
-            ℹ️ Press play to start. In real IELTS, audio is played once only.
-          </p>
-        )}
+      <div className="practice-toolbar">
+        <strong>{selected.title}</strong>
+        <div className="practice-stats">
+          <span>{progress}/{total} answered</span>
+        </div>
       </div>
 
-      {/* Questions */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', marginTop: '1.5rem' }}>
-        {selected.listeningQuestions?.map((q) => (
-          <div key={q.questionNumber} className="question-block card">
+      <div className="progress-bar-track">
+        <div className="progress-bar-fill" style={{ width: `${total ? (progress / total) * 100 : 0}%`, background: 'var(--listening-color)' }} />
+      </div>
+
+      <section className="audio-section card">
+        <h2><Volume2 aria-hidden="true" /> Audio recording</h2>
+        <audio ref={audioRef} controls src={selected.audioUrl} className="audio-player" onPlay={() => setAudioStarted(true)} id="listening-audio" />
+        {!audioStarted && <p>Press play when you are ready. In exam mode, the recording is played once.</p>}
+      </section>
+
+      <div className="question-stack">
+        {selected.listeningQuestions?.map((question) => (
+          <div key={question.questionNumber} className="question-block card">
             <p className="question-text">
-              <span className="q-num">{q.questionNumber}.</span> {q.question}
+              <span className="q-num">{question.questionNumber}.</span> {question.question}
             </p>
-            {q.type === 'fill_blank' && (
-              <input className="input" placeholder="Fill in the blank..." style={{ marginTop: '0.75rem' }}
-                value={answers[q.questionNumber] || ''}
-                onChange={(e) => setAnswer(q.questionNumber, e.target.value)}
-                id={`lq-${q.questionNumber}-input`} />
+            {question.type === 'fill_blank' && (
+              <input
+                className="input"
+                placeholder="Fill in the blank..."
+                value={answers[question.questionNumber] || ''}
+                onChange={(event) => setAnswer(question.questionNumber, event.target.value)}
+                id={`lq-${question.questionNumber}-input`}
+              />
             )}
-            {q.type === 'mcq' && (
-              <div className="options-group" style={{ marginTop: '0.75rem' }}>
-                {q.options.map((opt) => (
-                  <label key={opt} className={`option-label ${answers[q.questionNumber] === opt ? 'selected' : ''}`}>
-                    <input type="radio" name={`lq${q.questionNumber}`} value={opt}
-                      onChange={() => setAnswer(q.questionNumber, opt)} checked={answers[q.questionNumber] === opt} />
-                    {opt}
+            {question.type === 'mcq' && (
+              <div className="options-group">
+                {question.options.map((option) => (
+                  <label key={option} className={`option-label ${answers[question.questionNumber] === option ? 'selected' : ''}`}>
+                    <input type="radio" name={`lq${question.questionNumber}`} value={option} onChange={() => setAnswer(question.questionNumber, option)} checked={answers[question.questionNumber] === option} />
+                    {option}
                   </label>
                 ))}
               </div>
@@ -113,10 +156,14 @@ export default function ListeningPractice() {
         ))}
       </div>
 
-      <div className="flex-between" style={{ marginTop: '1.5rem' }}>
-        <button className="btn btn-secondary" onClick={() => setSelected(null)}>← Back</button>
-        <button id="listening-submit-btn" className="btn btn-primary" onClick={handleSubmit} disabled={submitting}>
-          {submitting ? 'Submitting...' : '📤 Submit Answers'}
+      <div className="practice-footer-actions">
+        <button className="btn btn-secondary" onClick={() => setSelected(null)} type="button">
+          <ArrowLeft aria-hidden="true" />
+          Back
+        </button>
+        <button id="listening-submit-btn" className="btn btn-primary" onClick={handleSubmit} disabled={submitting} type="button">
+          <Send aria-hidden="true" />
+          {submitting ? 'Submitting...' : 'Submit answers'}
         </button>
       </div>
     </div>

@@ -13,6 +13,7 @@ const testRoutes = require('./routes/tests');
 const submissionRoutes = require('./routes/submissions');
 const speakingRoutes = require('./routes/speaking');
 const dashboardRoutes = require('./routes/dashboard');
+const metricsRoutes = require('./routes/metrics');
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use('/api/tests', testRoutes);
 app.use('/api/submissions', submissionRoutes);
 app.use('/api/speaking', speakingRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/metrics', metricsRoutes);
 
 // Health check
 app.get('/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));

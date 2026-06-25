@@ -1,156 +1,374 @@
+import { AlertTriangle, BookOpen, CheckCircle2, ExternalLink, MessageSquareText, Mic, PlayCircle, Sparkles, Zap } from 'lucide-react';
+import './FeedbackCard.css';
+
+const SUBSCORE_LABELS = {
+  taskAchievement: 'Task Achievement',
+  coherenceCohesion: 'Coherence & Cohesion',
+  lexicalResource: 'Lexical Resource',
+  grammaticalRange: 'Grammatical Range',
+  fluencyPronunciation: 'Fluency & Pronunciation',
+};
+
+const SCORE_COLOR = (score) => {
+  if (score >= 7) return 'var(--emerald)';
+  if (score >= 5.5) return 'var(--warning)';
+  return 'var(--danger)';
+};
+
+const SCORE_BG = (score) => {
+  if (score >= 7) return 'rgba(7,150,109,0.10)';
+  if (score >= 5.5) return 'rgba(245,158,11,0.10)';
+  return 'rgba(220,38,38,0.10)';
+};
+
+function BandRing({ score, label, color }) {
+  const pct = ((score || 0) / 9) * 100;
+  const r = 36;
+  const circ = 2 * Math.PI * r;
+  return (
+    <div className="band-ring-wrap">
+      <svg viewBox="0 0 88 88" className="band-ring-svg">
+        <circle cx="44" cy="44" r={r} fill="none" stroke="var(--bg-border)" strokeWidth="7" />
+        <circle
+          cx="44" cy="44" r={r}
+          fill="none"
+          stroke={color}
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeDasharray={circ}
+          strokeDashoffset={circ * (1 - pct / 100)}
+          transform="rotate(-90 44 44)"
+          style={{ transition: 'stroke-dashoffset 1s ease' }}
+        />
+        <text x="44" y="48" textAnchor="middle" fill={color} fontSize="15" fontWeight="900">
+          {score?.toFixed(1) || '--'}
+        </text>
+      </svg>
+      <span className="band-ring-label">{label}</span>
+    </div>
+  );
+}
+
+function WpmGauge({ wpm }) {
+  const ideal = wpm >= 110 && wpm <= 160;
+  const slow = wpm < 90;
+  const fast = wpm > 180;
+  const color = ideal ? 'var(--emerald)' : slow || fast ? 'var(--danger)' : 'var(--warning)';
+  const pct = Math.min(Math.max(((wpm - 60) / (200 - 60)) * 100, 0), 100);
+  return (
+    <div className="wpm-gauge">
+      <div className="wpm-gauge-header">
+        <Zap size={14} style={{ color }} />
+        <span>Words per minute: <strong style={{ color }}>{wpm}</strong></span>
+        <span className="wpm-status" style={{ color }}>
+          {ideal ? '✓ Ideal pace' : slow ? '↑ Too slow' : fast ? '↓ Too fast' : 'Slightly fast'}
+        </span>
+      </div>
+      <div className="wpm-track">
+        <div className="wpm-ideal-zone" />
+        <div className="wpm-bar" style={{ width: `${pct}%`, background: color }} />
+        <div className="wpm-labels">
+          <span>60</span><span>90</span><span style={{ color: 'var(--emerald)' }}>110–160 ideal</span><span>180</span><span>200+</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function FeedbackCard({ submission }) {
   if (!submission) return null;
 
-  const { skill, bandScore, subscores, overallFeedback, strongPoints, improvements,
-    grammarErrors, vocabularySuggestions, correctCount, incorrectCount,
-    spellingErrors, wrongAnswers, breakdown, transcript, pauses, wordCount } = submission;
+  const {
+    skill,
+    bandScore,
+    subscores,
+    overallFeedback,
+    strongPoints,
+    improvements,
+    grammarErrors,
+    vocabularySuggestions,
+    correctCount,
+    incorrectCount,
+    spellingErrors,
+    transcript,
+    pauses,
+    wordCount,
+    breakdown,
+  } = submission;
 
   const subScoreItems = subscores
-    ? Object.entries(subscores).filter(([, v]) => v != null)
+    ? Object.entries(subscores).filter(([, value]) => value != null)
     : [];
 
-  const BandPill = ({ label, score }) => (
-    <div style={{
-      background: 'var(--bg-input)', borderRadius: 'var(--radius-md)', padding: '0.75rem 1rem',
-      display: 'flex', flexDirection: 'column', gap: '0.4rem', alignItems: 'center', flex: 1, minWidth: 100,
-    }}>
-      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'capitalize' }}>
-        {label.replace(/([A-Z])/g, ' $1').trim()}
-      </span>
-      <span style={{ fontSize: '1.5rem', fontWeight: 800, color: score >= 7 ? 'var(--success)' : score >= 5.5 ? 'var(--accent-warm)' : 'var(--danger)' }}>
-        {score?.toFixed(1)}
-      </span>
-    </div>
-  );
+  const fluencyMetrics = breakdown?.fluencyMetrics;
+  const sampleAnswer = breakdown?.sampleBand7Answer;
+  const pronunciationTips = breakdown?.pronunciationTips;
+  const grammarPatterns = breakdown?.grammarPatterns;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-
-      {/* Overall Band */}
-      <div className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <div className="text-muted" style={{ marginBottom: '0.25rem' }}>Overall Band Score</div>
-          <div style={{ fontSize: '3.5rem', fontWeight: 800, fontFamily: 'Outfit, sans-serif', color: 'var(--primary-light)' }}>
-            {bandScore?.toFixed(1) || '–'}
-          </div>
+    <div className="feedback-stack">
+      {/* ── Overall band score ────────────────────── */}
+      <section className="feedback-score card">
+        <div className="feedback-score-left">
+          <span className="section-kicker">Overall Band Score</span>
+          <strong className="feedback-score-num" style={{ color: SCORE_COLOR(bandScore) }}>
+            {bandScore?.toFixed(1) || '--'}
+          </strong>
+          <span className="feedback-score-desc">
+            {bandScore >= 8 ? 'Expert user' :
+             bandScore >= 7 ? 'Good user' :
+             bandScore >= 6 ? 'Competent user' :
+             bandScore >= 5 ? 'Modest user' : 'Limited user'}
+          </span>
         </div>
-        <span className={`badge badge-${skill}`} style={{ fontSize: '1rem', padding: '0.5rem 1.25rem' }}>
-          {skill?.toUpperCase()}
-        </span>
-      </div>
+        <div className="feedback-score-right">
+          <span className={`badge badge-${skill}`}>
+            {skill === 'speaking' && <Mic size={12} />}
+            {skill?.toUpperCase()}
+          </span>
+          {fluencyMetrics && (
+            <div className="fluency-grade-badge" style={{ background: SCORE_BG(bandScore), color: SCORE_COLOR(bandScore) }}>
+              {fluencyMetrics.fluencyGrade} fluency
+            </div>
+          )}
+        </div>
+      </section>
 
-      {/* Sub-scores */}
+      {/* ── Sub-score rings (speaking/writing) ───── */}
       {subScoreItems.length > 0 && (
-        <div className="card">
-          <h3 className="heading-sm" style={{ marginBottom: '1rem' }}>Score Breakdown</h3>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-            {subScoreItems.map(([key, val]) => <BandPill key={key} label={key} score={val} />)}
+        <section className="card feedback-section">
+          <h2>Score Breakdown</h2>
+          <div className="feedback-rings-row">
+            {subScoreItems.map(([key, value]) => (
+              <BandRing
+                key={key}
+                score={value}
+                label={SUBSCORE_LABELS[key] || key}
+                color={SCORE_COLOR(value)}
+              />
+            ))}
           </div>
-        </div>
-      )}
-
-      {/* Reading/Listening Stats */}
-      {(typeof correctCount === 'number') && (
-        <div className="card">
-          <h3 className="heading-sm" style={{ marginBottom: '1rem' }}>Answer Analysis</h3>
-          <div className="grid-4" style={{ gap: '1rem' }}>
-            {[
-              { label: 'Correct', value: correctCount, color: 'var(--success)' },
-              { label: 'Incorrect', value: incorrectCount, color: 'var(--danger)' },
-              { label: 'Spelling', value: spellingErrors || 0, color: 'var(--accent-warm)' },
-              { label: 'Wrong', value: wrongAnswers || 0, color: 'var(--danger)' },
-            ].map((item) => (
-              <div key={item.label} style={{ textAlign: 'center', padding: '1rem', background: 'var(--bg-input)', borderRadius: 'var(--radius-md)' }}>
-                <div style={{ fontSize: '2rem', fontWeight: 800, color: item.color }}>{item.value}</div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>{item.label}</div>
+          {/* Bar chart version too */}
+          <div className="subscore-bars">
+            {subScoreItems.map(([key, value]) => (
+              <div key={key} className="subscore-bar-row">
+                <span>{SUBSCORE_LABELS[key] || key}</span>
+                <div className="subscore-track">
+                  <div
+                    className="subscore-fill"
+                    style={{ width: `${(value / 9) * 100}%`, background: SCORE_COLOR(value) }}
+                  />
+                </div>
+                <strong style={{ color: SCORE_COLOR(value) }}>{value?.toFixed(1)}</strong>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Feedback */}
-      {overallFeedback && (
-        <div className="card">
-          <h3 className="heading-sm" style={{ marginBottom: '0.75rem' }}>💬 Examiner Feedback</h3>
-          <p style={{ color: 'var(--text-secondary)', lineHeight: '1.8' }}>{overallFeedback}</p>
-          {wordCount && <p style={{ marginTop: '0.75rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>Word count: {wordCount}</p>}
-        </div>
-      )}
-
-      {/* Strong Points & Improvements */}
-      <div className="grid-2">
-        {strongPoints?.length > 0 && (
-          <div className="card">
-            <h3 className="heading-sm" style={{ marginBottom: '0.75rem', color: 'var(--success)' }}>✅ Strengths</h3>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              {strongPoints.map((p, i) => (
-                <li key={i} style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', paddingLeft: '1rem', borderLeft: '2px solid var(--success)' }}>{p}</li>
-              ))}
-            </ul>
+      {/* ── Fluency metrics (speaking only) ──────── */}
+      {fluencyMetrics && (
+        <section className="card feedback-section">
+          <h2><Zap size={16} /> Fluency Analysis</h2>
+          <div className="fluency-stats-grid">
+            {[
+              { label: 'Words / min', value: fluencyMetrics.wordsPerMinute, ideal: '110–160' },
+              { label: 'Total words', value: fluencyMetrics.wordCount },
+              { label: 'Duration', value: `${fluencyMetrics.duration}s` },
+              { label: 'Pauses (≥2s)', value: fluencyMetrics.pauseCount },
+              { label: 'Long pauses', value: fluencyMetrics.significantPauses },
+              { label: 'Filler words', value: fluencyMetrics.fillerCount || 0 },
+            ].map((item) => (
+              <div key={item.label} className="fluency-stat-card">
+                <span>{item.label}</span>
+                <strong>{item.value}</strong>
+                {item.ideal && <small>Ideal: {item.ideal}</small>}
+              </div>
+            ))}
           </div>
+
+          {fluencyMetrics.wordsPerMinute > 0 && (
+            <WpmGauge wpm={fluencyMetrics.wordsPerMinute} />
+          )}
+
+          {fluencyMetrics.fillerWords?.length > 0 && (
+            <div className="filler-words-panel">
+              <strong>Filler words detected:</strong>
+              <div className="filler-tags">
+                {fluencyMetrics.fillerWords.map((f) => (
+                  <span key={f.word} className="filler-tag">
+                    "{f.word}" <em>×{f.count}</em>
+                  </span>
+                ))}
+              </div>
+              <p className="filler-tip">Replace fillers with structured pauses or discourse markers like "Well…", "That's a great question…"</p>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ── Answer analysis (reading/listening) ──── */}
+      {typeof correctCount === 'number' && (
+        <section className="card feedback-section">
+          <h2>Answer Analysis</h2>
+          <div className="feedback-stat-grid">
+            {[
+              { label: 'Correct', value: correctCount, color: 'var(--emerald)' },
+              { label: 'Incorrect', value: incorrectCount, color: 'var(--danger)' },
+              { label: 'Spelling', value: spellingErrors || 0, color: 'var(--warning)' },
+            ].map((item) => (
+              <div key={item.label} className="feedback-stat-item">
+                <strong style={{ color: item.color }}>{item.value}</strong>
+                <span>{item.label}</span>
+              </div>
+            ))}
+            <div className="feedback-stat-item">
+              <strong style={{ color: 'var(--primary)' }}>
+                {correctCount + (incorrectCount || 0) > 0
+                  ? `${Math.round((correctCount / (correctCount + (incorrectCount || 0))) * 100)}%`
+                  : '--'}
+              </strong>
+              <span>Accuracy</span>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Examiner feedback ────────────────────── */}
+      {overallFeedback && (
+        <section className="card feedback-section">
+          <h2><MessageSquareText size={16} /> Examiner Feedback</h2>
+          <p className="feedback-overall-text">{overallFeedback}</p>
+          {wordCount && <span className="feedback-note">Word count: {wordCount}</span>}
+        </section>
+      )}
+
+      {/* ── Strengths + Improvements ─────────────── */}
+      <div className="feedback-two-col">
+        {strongPoints?.length > 0 && (
+          <section className="card feedback-section">
+            <h2><CheckCircle2 size={16} /> Strengths</h2>
+            <ul className="feedback-list success">
+              {strongPoints.map((p) => <li key={p}>{p}</li>)}
+            </ul>
+          </section>
         )}
         {improvements?.length > 0 && (
-          <div className="card">
-            <h3 className="heading-sm" style={{ marginBottom: '0.75rem', color: 'var(--accent-warm)' }}>🎯 Improvements</h3>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              {improvements.map((p, i) => (
-                <li key={i} style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', paddingLeft: '1rem', borderLeft: '2px solid var(--accent-warm)' }}>{p}</li>
-              ))}
+          <section className="card feedback-section">
+            <h2><Sparkles size={16} /> Improvements</h2>
+            <ul className="feedback-list warning">
+              {improvements.map((p) => <li key={p}>{p}</li>)}
             </ul>
-          </div>
+          </section>
         )}
       </div>
 
-      {/* Grammar Errors */}
+      {/* ── Pronunciation tips (speaking) ────────── */}
+      {pronunciationTips?.length > 0 && (
+        <section className="card feedback-section">
+          <h2><Mic size={16} /> Pronunciation Tips</h2>
+          <ul className="feedback-list info">
+            {pronunciationTips.map((tip) => <li key={tip}>{tip}</li>)}
+          </ul>
+        </section>
+      )}
+
+      {/* ── Grammar patterns ─────────────────────── */}
+      {grammarPatterns?.length > 0 && (
+        <section className="card feedback-section">
+          <h2><AlertTriangle size={16} /> Grammar to Improve</h2>
+          <ul className="feedback-list warning">
+            {grammarPatterns.map((p) => <li key={p}>{p}</li>)}
+          </ul>
+        </section>
+      )}
+
+      {/* ── Grammar errors (writing) ──────────────── */}
       {grammarErrors?.length > 0 && (
-        <div className="card">
-          <h3 className="heading-sm" style={{ marginBottom: '0.75rem', color: 'var(--danger)' }}>
-            ⚠️ Grammar Issues ({grammarErrors.length})
-          </h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: 300, overflowY: 'auto' }}>
-            {grammarErrors.map((err, i) => (
-              <div key={i} style={{ padding: '0.75rem', background: 'var(--bg-input)', borderRadius: 'var(--radius-sm)', borderLeft: '3px solid var(--danger)' }}>
-                <p style={{ fontSize: '0.88rem', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>{err.message}</p>
-                {err.replacements?.length > 0 && (
-                  <p style={{ fontSize: '0.8rem', color: 'var(--success)' }}>💡 Suggestion: {err.replacements.join(', ')}</p>
+        <section className="card feedback-section">
+          <h2><AlertTriangle size={16} /> Grammar Issues ({grammarErrors.length})</h2>
+          <div className="feedback-error-list">
+            {grammarErrors.slice(0, 10).map((error, index) => (
+              <div key={`${error.message}-${index}`} className="grammar-error-item">
+                <p>{error.message}</p>
+                {error.replacements?.length > 0 && (
+                  <span>Suggestion: <strong>{error.replacements.slice(0, 3).join(', ')}</strong></span>
                 )}
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Vocabulary */}
+      {/* ── Vocabulary upgrades ───────────────────── */}
       {vocabularySuggestions?.length > 0 && (
-        <div className="card">
-          <h3 className="heading-sm" style={{ marginBottom: '0.75rem' }}>📚 Vocabulary Suggestions</h3>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            {vocabularySuggestions.map((v, i) => (
-              <span key={i} className="badge badge-success">{v}</span>
+        <section className="card feedback-section">
+          <h2>Vocabulary Upgrades</h2>
+          <div className="feedback-tags">
+            {vocabularySuggestions.map((word) => (
+              <span key={word} className="badge badge-success">{word}</span>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Speaking: Transcript + Pauses */}
+      {/* ── Sample band 7+ answer (speaking) ─────── */}
+      {sampleAnswer && (
+        <section className="card feedback-section sample-answer-section">
+          <h2><BookOpen size={16} /> Sample Band 7+ Answer</h2>
+          <p className="text-muted" style={{ fontSize: '0.84rem', marginBottom: 8 }}>Here's how a Band 7+ candidate might answer this topic:</p>
+          <blockquote className="sample-answer-text">{sampleAnswer}</blockquote>
+        </section>
+      )}
+
+      {/* ── Transcript + pauses ───────────────────── */}
       {transcript && (
-        <div className="card">
-          <h3 className="heading-sm" style={{ marginBottom: '0.75rem' }}>📝 Transcript</h3>
-          <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: '1.8', fontStyle: 'italic' }}>{transcript}</p>
+        <section className="card feedback-section">
+          <h2>Your Transcript</h2>
+          <p className="transcript">{transcript}</p>
           {pauses?.length > 0 && (
             <>
-              <h4 style={{ margin: '1rem 0 0.5rem', fontSize: '0.9rem', color: 'var(--accent-warm)' }}>
-                ⏸️ Pause Detection ({pauses.length} pause{pauses.length !== 1 ? 's' : ''})
-              </h4>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                {pauses.map((p, i) => (
-                  <span key={i} className="badge badge-warning">at {p.at.toFixed(1)}s — {p.duration.toFixed(1)}s long</span>
+              <h3 style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-secondary)', marginTop: 12 }}>
+                Pauses detected ({pauses.length})
+              </h3>
+              <div className="pause-timeline">
+                {pauses.map((pause, index) => (
+                  <div key={`${pause.at}-${index}`} className="pause-item">
+                    <span className="pause-at">{pause.at?.toFixed(1)}s</span>
+                    <div className="pause-bar-track">
+                      <div
+                        className="pause-bar-fill"
+                        style={{ width: `${Math.min((pause.duration / 5) * 100, 100)}%` }}
+                      />
+                    </div>
+                    <span className="pause-dur" style={{ color: pause.duration > 3 ? 'var(--danger)' : 'var(--warning)' }}>
+                      {pause.duration?.toFixed(1)}s
+                    </span>
+                  </div>
                 ))}
               </div>
             </>
           )}
-        </div>
+        </section>
+      )}
+
+      {/* ── Resources ────────────────────────────── */}
+      {skill === 'speaking' && (
+        <section className="card feedback-section">
+          <h2>📺 Improve Your Speaking</h2>
+          <div className="feedback-resources">
+            {[
+              { title: 'IELTS Speaking Band 9 Full Mock', url: 'https://www.youtube.com/watch?v=MNkHe4V0rJk', type: 'youtube', source: 'E2 IELTS' },
+              { title: 'How to Improve Fluency Fast', url: 'https://www.youtube.com/watch?v=TrXBrsMJ6fg', type: 'youtube', source: 'E2 IELTS' },
+              { title: 'Speaking Band Descriptors', url: 'https://www.ielts.org/usa/ielts-for-test-takers/ielts-test-format/ielts-speaking-test', type: 'web', source: 'IELTS.org' },
+            ].map((r, i) => (
+              <a key={i} href={r.url} target="_blank" rel="noopener noreferrer" className="feedback-resource-link" id={`speaking-resource-result-${i}`}>
+                {r.type === 'youtube' ? <PlayCircle size={15} color="#ff0000" /> : <ExternalLink size={15} />}
+                <span><strong>{r.title}</strong> · {r.source}</span>
+              </a>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

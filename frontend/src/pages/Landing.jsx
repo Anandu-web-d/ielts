@@ -1,19 +1,68 @@
 import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  CalendarClock,
+  CheckCircle2,
+  ClipboardCheck,
+  Globe2,
+  Headphones,
+  Mic,
+  PenLine,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  Timer,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import heroImage from '../assets/ielts-master-hero.png';
 import './Landing.css';
 
-const FEATURES = [
-  { icon: '✍️', skill: 'writing', title: 'Writing Evaluation', desc: 'AI-powered GPT-4o feedback on Task 1 & Task 2. Parallel grammar checking via LanguageTool. Get results in under 10 seconds.' },
-  { icon: '🎤', skill: 'speaking', title: 'Speaking Analysis', desc: 'Record your response. Whisper AI transcribes it, detects hesitations and pauses, then scores fluency, coherence, and vocabulary.' },
-  { icon: '📖', skill: 'reading', title: 'Reading Practice', desc: 'Academic and General Training passages with MCQ, True/False/Not Given, and short-answer questions. Timed and scored.' },
-  { icon: '🎧', skill: 'listening', title: 'Listening Tests', desc: 'Fill-blank and MCQ answers. Levenshtein spelling correction distinguishes wrong answers from typos in your score analysis.' },
+const counters = [
+  { value: '8.0+', label: 'target band paths' },
+  { value: '42', label: 'exam countries' },
+  { value: '4', label: 'IELTS skills' },
+  { value: '24/7', label: 'AI tutor' },
 ];
 
-const BANDS = [
-  { score: '9.0', label: 'Expert User', color: '#10b981' },
-  { score: '7.5', label: 'Good User', color: '#22d3ee' },
-  { score: '6.5', label: 'Competent', color: '#f59e0b' },
-  { score: '5.5', label: 'Modest', color: '#f97316' },
+const skills = [
+  {
+    icon: PenLine,
+    title: 'Writing checker',
+    text: 'Task response, coherence, lexical range, grammar, sentence feedback, and a band 9 rewrite.',
+    tone: 'writing',
+  },
+  {
+    icon: Mic,
+    title: 'Speaking examiner',
+    text: 'Cue-card timers, follow-up questions, transcript review, fluency scoring, fillers, and confidence signals.',
+    tone: 'speaking',
+  },
+  {
+    icon: BookOpen,
+    title: 'Reading trainer',
+    text: 'Academic and General practice with TFNG, matching, summaries, highlighting, and timing analytics.',
+    tone: 'reading',
+  },
+  {
+    icon: Headphones,
+    title: 'Listening lab',
+    text: 'Accent-aware practice, answer review, spelling tolerance, audio restrictions, and guided mistake explanations.',
+    tone: 'listening',
+  },
+];
+
+const modules = [
+  'Adaptive study planner',
+  'Full mock test simulation',
+  'Vocabulary builder',
+  'Grammar academy',
+  'Cue card generator',
+  'Writing templates',
+  'Progress analytics',
+  'Teacher dashboard',
 ];
 
 export default function Landing() {
@@ -21,98 +70,195 @@ export default function Landing() {
 
   return (
     <div className="landing">
-      {/* Nav */}
       <header className="landing-header">
-        <div className="container flex-between">
-          <div className="flex gap-1" style={{ alignItems: 'center' }}>
-            <span style={{ fontSize: '1.6rem' }}>🎓</span>
-            <span className="logo-text" style={{ fontFamily: 'Outfit, sans-serif', fontWeight: 800, fontSize: '1.4rem' }}>
-              IELTS<span style={{ color: 'var(--primary-light)' }}>Pro</span>
+        <div className="container landing-nav">
+          <Link to="/" className="landing-brand" aria-label="IELTS Master AI home">
+            <span className="landing-brand-mark">
+              <Target aria-hidden="true" />
             </span>
-          </div>
-          <div className="flex gap-2">
+            <span>IELTS Master AI</span>
+          </Link>
+
+          <nav className="landing-links" aria-label="Landing">
+            <a href="#skills">Skills</a>
+            <a href="#planner">Planner</a>
+            <a href="#analytics">Analytics</a>
+          </nav>
+
+          <div className="landing-actions">
             {user ? (
-              <Link to="/dashboard" className="btn btn-primary">Go to Dashboard →</Link>
+              <Link to="/dashboard" className="btn btn-primary">
+                Dashboard
+                <ArrowRight aria-hidden="true" />
+              </Link>
             ) : (
               <>
-                <Link to="/login" className="btn btn-secondary" id="landing-login-btn">Sign In</Link>
-                <Link to="/register" className="btn btn-primary" id="landing-register-btn">Get Started Free</Link>
+                <Link to="/login" className="btn btn-ghost" id="landing-login-btn">Sign in</Link>
+                <Link to="/register" className="btn btn-primary" id="landing-register-btn">
+                  Start learning
+                  <ArrowRight aria-hidden="true" />
+                </Link>
               </>
             )}
           </div>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="hero">
-        <div className="hero-bg" />
-        <div className="container text-center" style={{ position: 'relative', zIndex: 1 }}>
-          <div className="badge badge-success" style={{ marginBottom: '1.5rem', display: 'inline-flex' }}>
-            🚀 AI-Powered IELTS Preparation
-          </div>
-          <h1 className="heading-xl" style={{ marginBottom: '1.5rem' }}>
-            Ace Your IELTS with<br />
-            <span className="text-gradient">Intelligent Feedback</span>
-          </h1>
-          <p style={{ fontSize: '1.2rem', color: 'var(--text-secondary)', maxWidth: 600, margin: '0 auto 2.5rem', lineHeight: '1.8' }}>
-            Practice all four IELTS skills. Get instant, examiner-level feedback powered by GPT-4o and Whisper AI. Track your band score progress in real time.
-          </p>
-          <div className="flex-center gap-2" style={{ flexWrap: 'wrap' }}>
-            <Link to="/register" className="btn btn-primary btn-lg" id="hero-cta-btn">
-              Start Practicing Free →
-            </Link>
-            <Link to="/login" className="btn btn-secondary btn-lg">
-              Sign In
-            </Link>
-          </div>
-
-          {/* Band pills */}
-          <div className="hero-bands">
-            {BANDS.map((b) => (
-              <div key={b.score} className="band-pill" style={{ borderColor: b.color }}>
-                <span style={{ fontSize: '1.4rem', fontWeight: 800, color: b.color }}>{b.score}</span>
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{b.label}</span>
+      <main>
+        <section className="hero">
+          <img src={heroImage} alt="" className="hero-image-bg" aria-hidden="true" />
+          <div className="hero-overlay" aria-hidden="true" />
+          <div className="container hero-content">
+            <div className="hero-copy">
+              <span className="eyebrow">
+                <ShieldCheck aria-hidden="true" />
+                Examiner-style IELTS preparation
+              </span>
+              <h1 className="heading-xl">IELTS Master AI</h1>
+              <p className="hero-subtitle">
+                Achieve your dream IELTS score with book-free learning, real examiner feedback, daily study plans, mock tests, and band prediction that adapts as you improve.
+              </p>
+              <div className="hero-buttons">
+                <Link to={user ? '/dashboard' : '/register'} className="btn btn-primary btn-lg" id="hero-cta-btn">
+                  Start learning
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+                <Link to={user ? '/mock-test' : '/login'} className="btn btn-secondary btn-lg">
+                  <ClipboardCheck aria-hidden="true" />
+                  Take free mock test
+                </Link>
+                <button className="btn btn-ghost btn-lg" type="button">
+                  <Play aria-hidden="true" />
+                  Watch demo
+                </button>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            </div>
 
-      {/* Features */}
-      <section className="features">
-        <div className="container">
-          <h2 className="heading-lg text-center" style={{ marginBottom: '3rem' }}>
-            Everything You Need to <span className="text-gradient">Achieve Your Target Band</span>
-          </h2>
-          <div className="grid-2" style={{ gap: '2rem' }}>
-            {FEATURES.map((f) => (
-              <div key={f.title} className={`feature-card card badge-${f.skill}`}>
-                <div className="feature-icon">{f.icon}</div>
-                <div>
-                  <h3 className="heading-sm" style={{ marginBottom: '0.5rem' }}>{f.title}</h3>
-                  <p className="text-muted">{f.desc}</p>
+            <div className="hero-live-panel" aria-label="Live IELTS counters">
+              {counters.map((item) => (
+                <div className="live-stat" key={item.label}>
+                  <strong>{item.value}</strong>
+                  <span>{item.label}</span>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA */}
-      <section className="cta-section">
-        <div className="container text-center">
-          <h2 className="heading-lg" style={{ marginBottom: '1rem' }}>Ready to Reach Band 7+?</h2>
-          <p className="text-muted" style={{ marginBottom: '2rem', fontSize: '1rem' }}>
-            Join thousands of IELTS candidates using AI-powered feedback to accelerate their preparation.
-          </p>
-          <Link to="/register" className="btn btn-primary btn-lg" id="cta-bottom-btn">Create Free Account →</Link>
-        </div>
-      </section>
+        <section className="landing-section credibility-strip" aria-label="Platform quality">
+          <div className="container strip-grid">
+            {[
+              { icon: Sparkles, title: 'Human feedback tone', text: 'Encouraging, precise, and easy to act on.' },
+              { icon: Timer, title: 'Exam conditions', text: 'Timers, playback rules, and autosave-ready layouts.' },
+              { icon: Globe2, title: 'Global IELTS context', text: 'Academic, General, and accent-aware practice.' },
+              { icon: BarChart3, title: 'Progress intelligence', text: 'Weakness reports and band movement by skill.' },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <article className="strip-item" key={item.title}>
+                  <Icon aria-hidden="true" />
+                  <div>
+                    <h2>{item.title}</h2>
+                    <p>{item.text}</p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="landing-section" id="skills">
+          <div className="container">
+            <div className="section-heading">
+              <span className="eyebrow">Complete IELTS studio</span>
+              <h2 className="heading-lg">Every skill has its own examiner-grade workflow.</h2>
+            </div>
+            <div className="skill-grid">
+              {skills.map((skill) => {
+                const Icon = skill.icon;
+                return (
+                  <article className={`skill-card ${skill.tone}`} key={skill.title}>
+                    <div className="skill-icon">
+                      <Icon aria-hidden="true" />
+                    </div>
+                    <h3>{skill.title}</h3>
+                    <p>{skill.text}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section className="landing-section planner-band" id="planner">
+          <div className="container planner-layout">
+            <div>
+              <span className="eyebrow">
+                <CalendarClock aria-hidden="true" />
+                AI study planner
+              </span>
+              <h2 className="heading-lg">A daily roadmap that changes with your mistakes.</h2>
+              <p className="text-muted">
+                Tell the platform your current band, target band, exam date, available time, and weakest skills. It turns that into a daily plan with practice, revision, mock tests, and recovery days.
+              </p>
+              <div className="planner-actions">
+                <Link to={user ? '/planner' : '/register'} className="btn btn-primary">
+                  Generate roadmap
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+            <div className="roadmap-preview" aria-label="Roadmap preview">
+              {[
+                ['Today', 'Writing Task 2 argument structure', '45 min'],
+                ['Tomorrow', 'Listening section 3 with Australian accent', '35 min'],
+                ['Friday', 'Speaking cue card and fillers review', '30 min'],
+                ['Sunday', 'Full mock test and weakness report', '2h 45m'],
+              ].map(([day, task, time]) => (
+                <div className="roadmap-row" key={day}>
+                  <span>{day}</span>
+                  <strong>{task}</strong>
+                  <em>{time}</em>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="landing-section" id="analytics">
+          <div className="container analytics-preview">
+            <div className="section-heading">
+              <span className="eyebrow">Premium learning OS</span>
+              <h2 className="heading-lg">Built for the weeks before exam day.</h2>
+            </div>
+            <div className="module-grid">
+              {modules.map((module, index) => (
+                <div className="module-pill" key={module}>
+                  <CheckCircle2 aria-hidden="true" />
+                  <span>{module}</span>
+                  <small>{String(index + 1).padStart(2, '0')}</small>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="landing-cta">
+          <div className="container landing-cta-inner">
+            <h2 className="heading-lg">Start with a plan. Finish with confidence.</h2>
+            <p>IELTS Master AI combines thoughtful teaching flows, fast feedback, and calm analytics for serious test preparation.</p>
+            <Link to={user ? '/dashboard' : '/register'} className="btn btn-primary btn-lg" id="cta-bottom-btn">
+              Open your study studio
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      </main>
 
       <footer className="landing-footer">
-        <div className="container flex-between" style={{ flexWrap: 'wrap', gap: '1rem' }}>
-          <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>© 2025 IELTSPro. AI-assisted practice platform.</span>
-          <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Not affiliated with British Council or IDP.</span>
+        <div className="container footer-inner">
+          <span>IELTS Master AI</span>
+          <span>Independent IELTS preparation platform.</span>
         </div>
       </footer>
     </div>

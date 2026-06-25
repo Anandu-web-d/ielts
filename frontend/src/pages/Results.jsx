@@ -1,10 +1,17 @@
-import { useEffect, useState, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Headphones, Mic, PenLine, Sparkles } from 'lucide-react';
 import axiosInstance from '../api/axiosInstance';
 import FeedbackCard from '../components/FeedbackCard';
 import './Results.css';
+import '../components/FeedbackCard.css';
 
-const SKILL_ICONS = { reading: '📖', listening: '🎧', writing: '✍️', speaking: '🎤' };
+const SKILL_ICONS = {
+  reading: BookOpen,
+  listening: Headphones,
+  writing: PenLine,
+  speaking: Mic,
+};
 
 export default function Results() {
   const { id } = useParams();
@@ -34,81 +41,70 @@ export default function Results() {
     return (
       <div className="results-loading fade-in">
         <div className="loading-card card">
-          <div className="spinner" style={{ width: 56, height: 56 }} />
-          <h2 className="heading-md">Evaluating Your Response</h2>
+          <Sparkles aria-hidden="true" className="loading-icon" />
+          <div className="spinner" style={{ width: 52, height: 52 }} />
+          <h1 className="heading-md">Evaluating your response</h1>
           <p className="text-muted">
             {submission?.skill === 'speaking'
-              ? 'Whisper AI is transcribing your audio, then GPT-4o will score it...'
-              : 'Running parallel GPT-4o evaluation and grammar analysis...'}
+              ? 'Transcribing your audio, measuring fluency, and preparing speaking feedback.'
+              : 'Scoring band descriptors, grammar, vocabulary, and improvement priorities.'}
           </p>
           <div className="loading-steps">
-            {submission?.skill === 'writing' && [
-              '🤖 GPT-4o scoring task achievement, coherence, vocabulary, grammar...',
-              '📝 LanguageTool checking grammar errors in parallel...',
-              '📊 Analyzing word count, sentence variety, lexical diversity...',
-            ].map((step, i) => (
-              <div key={i} className="loading-step">
-                <div className="spinner" style={{ width: 14, height: 14, borderWidth: 2 }} />
-                <span>{step}</span>
-              </div>
-            ))}
-            {submission?.skill === 'speaking' && [
-              '🎙️ Whisper-1 transcribing audio with verbose_json timestamps...',
-              '⏸️ Detecting pauses from segment timestamps...',
-              '🤖 GPT-4o evaluating fluency, pronunciation, vocabulary...',
-            ].map((step, i) => (
-              <div key={i} className="loading-step">
+            {(submission?.skill === 'speaking'
+              ? ['Speech-to-text transcript', 'Pause and filler detection', 'Band score and better answer suggestions']
+              : ['Band descriptor scoring', 'Grammar and sentence analysis', 'Vocabulary upgrades and rewrite guidance']
+            ).map((step) => (
+              <div key={step} className="loading-step">
                 <div className="spinner" style={{ width: 14, height: 14, borderWidth: 2 }} />
                 <span>{step}</span>
               </div>
             ))}
           </div>
-          <p className="text-sm text-muted" style={{ marginTop: '0.5rem' }}>
-            {polling ? 'Auto-refreshing every 3 seconds...' : ''}
-          </p>
+          {polling && <p className="text-sm text-muted">Auto-refreshing every 3 seconds.</p>}
         </div>
       </div>
     );
   }
 
-  if (submission?.status === 'error') {
+  if (submission?.status === 'error' || !submission) {
     return (
       <div className="results-page fade-in">
-        <div className="card" style={{ textAlign: 'center', padding: '3rem', borderColor: 'var(--danger)' }}>
-          <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>⚠️</div>
-          <h2 className="heading-md">Evaluation Failed</h2>
-          <p className="text-muted" style={{ margin: '0.75rem 0 1.5rem' }}>
-            Something went wrong during evaluation. This may be due to API connectivity.
-          </p>
-          <Link to="/dashboard" className="btn btn-primary">← Back to Dashboard</Link>
-        </div>
+        <section className="card results-error">
+          <AlertTriangle aria-hidden="true" />
+          <h1 className="heading-md">Evaluation failed</h1>
+          <p className="text-muted">Something went wrong during evaluation. This may be due to API connectivity.</p>
+          <Link to="/dashboard" className="btn btn-primary">
+            <ArrowLeft aria-hidden="true" />
+            Back to dashboard
+          </Link>
+        </section>
       </div>
     );
   }
+
+  const SkillIcon = SKILL_ICONS[submission.skill] || Sparkles;
 
   return (
     <div className="results-page fade-in">
-      <div className="results-header">
+      <header className="results-header">
         <div>
-          <div className="flex gap-2" style={{ marginBottom: '0.5rem', alignItems: 'center' }}>
-            <span className={`badge badge-${submission?.skill}`}>
-              {SKILL_ICONS[submission?.skill]} {submission?.skill?.toUpperCase()}
+          <div className="results-meta">
+            <span className={`badge badge-${submission.skill}`}>
+              <SkillIcon aria-hidden="true" />
+              {submission.skill?.toUpperCase()}
             </span>
-            <span className="text-muted text-sm">
-              {new Date(submission?.createdAt).toLocaleString()}
-            </span>
+            <span>{new Date(submission.createdAt).toLocaleString()}</span>
           </div>
-          <h1 className="heading-lg">{submission?.test?.title || 'Practice Results'}</h1>
+          <h1 className="heading-lg">{submission.test?.title || 'Practice results'}</h1>
         </div>
-        <div className="flex gap-2">
-          <Link to={`/practice/${submission?.skill}`} className="btn btn-secondary">
-            Practice Again
-          </Link>
+        <div className="results-actions">
+          <Link to={`/practice/${submission.skill}`} className="btn btn-secondary">Practice again</Link>
           <Link to="/dashboard" className="btn btn-primary">
-            Dashboard →
+            Dashboard
+            <ArrowRight aria-hidden="true" />
           </Link>
         </div>
-      </div>
+      </header>
 
       <FeedbackCard submission={submission} />
     </div>

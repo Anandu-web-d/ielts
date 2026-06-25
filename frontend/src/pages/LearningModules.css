@@ -1,0 +1,506 @@
+.module-page {
+  width: min(100%, 1220px);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.module-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: end;
+  border: 1px solid var(--bg-border);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(135deg, rgba(36, 78, 216, 0.1), rgba(7, 150, 109, 0.08)),
+    var(--bg-card);
+  padding: clamp(24px, 4vw, 38px);
+}
+
+.module-hero h1 {
+  margin-top: 12px;
+}
+
+.module-hero .text-muted {
+  max-width: 790px;
+  margin-top: 14px;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.module-hero-stat {
+  min-width: 190px;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid var(--bg-border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.module-hero-stat svg {
+  width: 24px;
+  height: 24px;
+  color: var(--emerald);
+}
+
+.module-hero-stat strong {
+  margin-top: 12px;
+  color: var(--text-primary);
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.module-hero-stat span {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.planner-shell,
+.vocab-layout,
+.mock-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.8fr) minmax(0, 1.2fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.planner-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.skill-toggle-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.skill-toggle {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--bg-border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-weight: 800;
+}
+
+.skill-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.skill-toggle.active {
+  border-color: rgba(36, 78, 216, 0.32);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.roadmap-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.roadmap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.roadmap-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.roadmap-card-head > span {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 850;
+}
+
+.roadmap-card h2,
+.vocab-quiz h2,
+.vocab-schedule h2,
+.mock-console h2 {
+  color: var(--text-primary);
+  font-size: 1.05rem;
+}
+
+.roadmap-card p {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.roadmap-card ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+}
+
+.roadmap-card li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.roadmap-card li svg {
+  width: 17px;
+  height: 17px;
+  color: var(--emerald);
+  margin-top: 3px;
+}
+
+.agenda-grid,
+.analytics-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.analytics-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.agenda-card {
+  min-height: 174px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.agenda-card svg {
+  width: 24px;
+  height: 24px;
+  color: var(--primary);
+}
+
+.agenda-card h3 {
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+
+.agenda-card p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.vocab-layout {
+  grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.55fr);
+}
+
+.flashcard {
+  min-height: 540px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  justify-content: center;
+}
+
+.flashcard-top,
+.flashcard-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.flashcard h2 {
+  color: var(--text-primary);
+  font-size: clamp(3rem, 8vw, 5.6rem);
+  line-height: 1;
+}
+
+.definition {
+  color: var(--primary);
+  font-size: 1.15rem;
+  font-weight: 850;
+}
+
+.flashcard blockquote {
+  border-left: 4px solid var(--emerald);
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  line-height: 1.85;
+  padding-left: 18px;
+}
+
+.upgrade-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-radius: var(--radius-md);
+  background: var(--warning-soft);
+  color: #854d0e;
+  padding: 14px;
+  font-weight: 750;
+}
+
+.upgrade-note svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.vocab-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vocab-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vocab-stat strong {
+  color: var(--primary);
+  font-size: 2.2rem;
+}
+
+.vocab-stat span {
+  color: var(--text-secondary);
+  font-weight: 800;
+}
+
+.vocab-quiz,
+.vocab-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vocab-quiz p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.quiz-option {
+  min-height: 42px;
+  border: 1px solid var(--bg-border);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+.quiz-option:hover {
+  border-color: rgba(36, 78, 216, 0.32);
+}
+
+.vocab-schedule div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--bg-border);
+  padding-bottom: 10px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.vocab-schedule div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.vocab-schedule strong {
+  color: var(--text-primary);
+}
+
+.mock-grid {
+  grid-template-columns: minmax(260px, 0.45fr) minmax(0, 1fr);
+}
+
+.mock-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mock-section-card {
+  min-height: 84px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--bg-border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  padding: 16px;
+  text-align: left;
+  box-shadow: var(--shadow-sm);
+}
+
+.mock-section-card svg {
+  width: 24px;
+  height: 24px;
+  color: var(--primary);
+}
+
+.mock-section-card span {
+  font-weight: 850;
+}
+
+.mock-section-card strong {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.mock-section-card.active {
+  border-color: rgba(36, 78, 216, 0.38);
+  background: var(--primary-soft);
+}
+
+.mock-console {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mock-console-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+}
+
+.mock-console-head svg {
+  width: 30px;
+  height: 30px;
+  color: var(--primary);
+}
+
+.mock-console-head p,
+.mock-detail {
+  color: var(--text-secondary);
+}
+
+.mock-console-head > span {
+  color: var(--emerald);
+  font-weight: 850;
+}
+
+.mock-timer {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--bg-border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-input);
+}
+
+.mock-timer svg {
+  width: 26px;
+  height: 26px;
+  color: var(--emerald);
+}
+
+.mock-timer strong {
+  margin-top: 10px;
+  color: var(--text-primary);
+  font-size: clamp(2.4rem, 7vw, 4.8rem);
+  line-height: 1;
+}
+
+.mock-timer span {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-weight: 800;
+}
+
+.mock-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mock-checks div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  padding: 12px;
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.mock-checks svg {
+  width: 18px;
+  height: 18px;
+  color: var(--emerald);
+  flex: 0 0 auto;
+}
+
+@media (max-width: 1050px) {
+  .planner-shell,
+  .vocab-layout,
+  .mock-grid,
+  .module-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .agenda-grid,
+  .analytics-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .form-grid,
+  .skill-toggle-group,
+  .agenda-grid,
+  .analytics-cards,
+  .mock-checks {
+    grid-template-columns: 1fr;
+  }
+
+  .module-hero-stat {
+    min-width: 0;
+  }
+
+  .flashcard {
+    min-height: auto;
+  }
+
+  .flashcard-actions .btn {
+    width: 100%;
+  }
+
+  .mock-console-head,
+  .mock-section-card {
+    grid-template-columns: 1fr;
+  }
+}

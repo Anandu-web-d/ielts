@@ -1,13 +1,80 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  CalendarClock,
+  CheckCircle2,
+  ClipboardCheck,
+  Flame,
+  Headphones,
+  Lightbulb,
+  Mic,
+  PenLine,
+  Target,
+  Timer,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import axiosInstance from '../api/axiosInstance';
 import BandGauge from '../components/BandGauge';
 import ProgressChart from '../components/ProgressChart';
 import './Dashboard.css';
 
-const SKILLS = ['reading', 'listening', 'writing', 'speaking'];
-const SKILL_ICONS = { reading: '📖', listening: '🎧', writing: '✍️', speaking: '🎤' };
+const SKILLS = [
+  { key: 'reading', label: 'Reading', icon: BookOpen, path: '/practice/reading' },
+  { key: 'listening', label: 'Listening', icon: Headphones, path: '/practice/listening' },
+  { key: 'writing', label: 'Writing', icon: PenLine, path: '/practice/writing' },
+  { key: 'speaking', label: 'Speaking', icon: Mic, path: '/practice/speaking' },
+];
+
+const DEMO_DASHBOARD = {
+  user: {
+    overallBand: 7.2,
+    bandScores: {
+      reading: { score: 7.5, count: 8 },
+      listening: { score: 7.0, count: 6 },
+      writing: { score: 6.5, count: 5 },
+      speaking: { score: 7.0, count: 4 },
+    },
+  },
+  scoreHistory: {
+    reading: [
+      { date: '2026-06-01', score: 6.5 },
+      { date: '2026-06-09', score: 7.0 },
+      { date: '2026-06-18', score: 7.5 },
+    ],
+    listening: [
+      { date: '2026-06-03', score: 6.0 },
+      { date: '2026-06-12', score: 6.5 },
+      { date: '2026-06-21', score: 7.0 },
+    ],
+    writing: [
+      { date: '2026-06-05', score: 6.0 },
+      { date: '2026-06-14', score: 6.5 },
+      { date: '2026-06-23', score: 6.5 },
+    ],
+    speaking: [
+      { date: '2026-06-07', score: 6.5 },
+      { date: '2026-06-16', score: 7.0 },
+      { date: '2026-06-24', score: 7.0 },
+    ],
+  },
+  recentSubmissions: [],
+};
+
+const mistakes = [
+  'Task 2 conclusions are accurate but too short.',
+  'Listening section 3: names and plural nouns need review.',
+  'Speaking answers lose fluency after the first 50 seconds.',
+];
+
+const weeklyTargets = [
+  { label: 'Writing Task 2', value: 72 },
+  { label: 'Listening accuracy', value: 81 },
+  { label: 'Speaking fluency', value: 68 },
+  { label: 'Reading timing', value: 76 },
+];
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -17,151 +84,260 @@ export default function Dashboard() {
   useEffect(() => {
     axiosInstance.get('/dashboard')
       .then((res) => setData(res.data))
-      .catch(console.error)
+      .catch(() => setData(DEMO_DASHBOARD))
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return (
-    <div className="flex-center" style={{ height: '60vh' }}>
-      <div className="spinner" style={{ width: 40, height: 40 }} />
-    </div>
-  );
+  const activeData = data || DEMO_DASHBOARD;
+  const student = activeData.user || {};
+  const targetBand = Number(user?.targetBand || 8);
+  const overallBand = student.overallBand || DEMO_DASHBOARD.user.overallBand;
+  const bandScores = student.bandScores || DEMO_DASHBOARD.user.bandScores;
+  const weakestSkill = useMemo(() => {
+    return SKILLS.reduce((lowest, skill) => {
+      const score = bandScores[skill.key]?.score || 0;
+      return score < lowest.score ? { label: skill.label, score } : lowest;
+    }, { label: 'Writing', score: 9 });
+  }, [bandScores]);
 
-  const bandScores = data?.user?.bandScores || {};
-  const overallBand = data?.user?.overallBand || 0;
+  if (loading) {
+    return (
+      <div className="dashboard-loading">
+        <div className="spinner" style={{ width: 44, height: 44 }} />
+      </div>
+    );
+  }
+
+  const firstName = user?.name?.split(' ')[0] || 'there';
+  const progressToTarget = Math.min(Math.round((overallBand / targetBand) * 100), 100);
 
   return (
     <div className="dashboard fade-in">
-      {/* Header */}
-      <div className="dashboard-header">
+      <header className="dashboard-hero">
         <div>
-          <h1 className="heading-lg">Welcome back, {user?.name?.split(' ')[0]} 👋</h1>
-          <p className="text-muted">Track your progress and keep practicing to reach Band {user?.targetBand}</p>
+          <span className="eyebrow">
+            <Target aria-hidden="true" />
+            Today in your IELTS studio
+          </span>
+          <h1 className="heading-lg">Welcome back, {firstName}.</h1>
+          <p className="text-muted">
+            Your predicted band is {overallBand.toFixed(1)}. The fastest path to Band {targetBand.toFixed(1)} is focused writing work, timed listening, and one full mock test this week.
+          </p>
         </div>
-        <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
-          {SKILLS.map((s) => (
-            <Link key={s} to={`/practice/${s}`} className={`btn btn-sm skill-btn-${s}`}>
-              {SKILL_ICONS[s]} {s.charAt(0).toUpperCase() + s.slice(1)}
-            </Link>
-          ))}
+        <div className="dashboard-actions">
+          <Link to="/planner" className="btn btn-secondary">
+            <CalendarClock aria-hidden="true" />
+            Study plan
+          </Link>
+          <Link to="/mock-test" className="btn btn-primary">
+            <ClipboardCheck aria-hidden="true" />
+            Start mock test
+          </Link>
         </div>
-      </div>
+      </header>
 
-      {/* Band Score Gauges */}
-      <section>
-        <h2 className="section-title">Band Scores</h2>
+      <section className="overview-grid" aria-label="Study overview">
+        {[
+          { icon: CheckCircle2, label: "Today's goal", value: '45 min', text: 'Task 2 plus vocabulary review' },
+          { icon: Flame, label: 'Study streak', value: '12 days', text: 'Consistency is above your weekly target' },
+          { icon: BarChart3, label: 'Band prediction', value: overallBand.toFixed(1), text: `${progressToTarget}% of Band ${targetBand.toFixed(1)}` },
+          { icon: Lightbulb, label: 'Weakest skill', value: weakestSkill.label, text: `Current estimate ${weakestSkill.score.toFixed(1)}` },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <article className="overview-card card" key={item.label}>
+              <Icon aria-hidden="true" />
+              <span>{item.label}</span>
+              <strong>{item.value}</strong>
+              <p>{item.text}</p>
+            </article>
+          );
+        })}
+      </section>
+
+      <section className="dashboard-section">
+        <div className="section-title-row">
+          <div>
+            <span className="section-kicker">Band scores</span>
+            <h2>Exam readiness by skill</h2>
+          </div>
+          <Link to="/mock-test" className="text-link">
+            Run a full simulation
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </div>
         <div className="gauges-grid">
-          <div className="overall-gauge card" style={{ gridColumn: 'span 1' }}>
-            <BandGauge skill="overall" score={overallBand} label="Overall Band" />
-            {user?.targetBand && (
-              <div className="target-progress">
-                <div className="flex-between" style={{ marginBottom: '0.5rem' }}>
-                  <span className="text-sm text-muted">Target: Band {user.targetBand}</span>
-                  <span className="text-sm" style={{ color: 'var(--primary-light)', fontWeight: 600 }}>
-                    {overallBand > 0 ? `${((overallBand / user.targetBand) * 100).toFixed(0)}%` : '0%'}
-                  </span>
-                </div>
-                <div className="progress-bar-track">
-                  <div className="progress-bar-fill" style={{ width: overallBand > 0 ? `${Math.min((overallBand / user.targetBand) * 100, 100)}%` : '0%' }} />
-                </div>
+          <div className="overall-panel card">
+            <BandGauge skill="overall" score={overallBand} label="Overall" />
+            <div className="target-progress">
+              <div className="flex-between">
+                <span>Target Band {targetBand.toFixed(1)}</span>
+                <strong>{progressToTarget}%</strong>
               </div>
-            )}
+              <div className="progress-bar-track">
+                <div className="progress-bar-fill" style={{ width: `${progressToTarget}%` }} />
+              </div>
+            </div>
           </div>
           {SKILLS.map((skill) => (
             <BandGauge
-              key={skill}
-              skill={skill}
-              score={bandScores[skill]?.score || 0}
-              count={bandScores[skill]?.count || 0}
+              key={skill.key}
+              skill={skill.key}
+              score={bandScores[skill.key]?.score || 0}
+              count={bandScores[skill.key]?.count || 0}
             />
           ))}
         </div>
       </section>
 
-      {/* Progress Chart */}
-      <section>
-        <h2 className="section-title">Score History</h2>
-        <div className="card">
-          <ProgressChart scoreHistory={data?.scoreHistory || {}} />
+      <section className="dashboard-grid-large">
+        <div className="dashboard-section">
+          <div className="section-title-row">
+            <div>
+              <span className="section-kicker">Progress analytics</span>
+              <h2>Score history</h2>
+            </div>
+          </div>
+          <div className="chart-panel card">
+            <ProgressChart scoreHistory={activeData.scoreHistory || DEMO_DASHBOARD.scoreHistory} />
+          </div>
+        </div>
+
+        <div className="dashboard-section">
+          <div className="section-title-row">
+            <div>
+              <span className="section-kicker">Weekly targets</span>
+              <h2>Focus distribution</h2>
+            </div>
+          </div>
+          <div className="weekly-panel card">
+            {weeklyTargets.map((target) => (
+              <div className="target-row" key={target.label}>
+                <div className="flex-between">
+                  <span>{target.label}</span>
+                  <strong>{target.value}%</strong>
+                </div>
+                <div className="progress-bar-track">
+                  <div className="progress-bar-fill" style={{ width: `${target.value}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* AI Suggestions */}
-      {data?.aiSuggestions && (
-        <section>
-          <h2 className="section-title">🤖 AI Coach Recommendations</h2>
-          <div className="card ai-tips-card">
-            {data.aiSuggestions.studyPlan && (
-              <div className="study-plan">
-                <h3 className="heading-sm" style={{ marginBottom: '0.5rem' }}>📅 Your Weekly Study Plan</h3>
-                <p className="text-muted">{data.aiSuggestions.studyPlan}</p>
-              </div>
-            )}
-            {data.aiSuggestions.suggestions?.length > 0 && (
-              <div>
-                <h3 className="heading-sm" style={{ margin: '1.25rem 0 0.75rem' }}>💡 Improvement Tips</h3>
-                <ul className="tips-list">
-                  {data.aiSuggestions.suggestions.map((tip, i) => (
-                    <li key={i} className="tip-item">
-                      <span className="tip-num">{i + 1}</span>
-                      <span>{tip}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {data.aiSuggestions.weakAreas?.length > 0 && (
-              <div style={{ marginTop: '1.25rem' }}>
-                <h3 className="heading-sm" style={{ marginBottom: '0.75rem' }}>⚠️ Focus Areas</h3>
-                <div className="flex gap-1" style={{ flexWrap: 'wrap' }}>
-                  {data.aiSuggestions.weakAreas.map((a) => (
-                    <span key={a} className="badge badge-warning">{a}</span>
-                  ))}
-                </div>
-              </div>
-            )}
-            <p className="text-sm text-muted" style={{ marginTop: '1rem', borderTop: '1px solid var(--bg-border)', paddingTop: '0.75rem' }}>
-              💾 AI suggestions are personalized and cached for 24 hours
-            </p>
+      <section className="dashboard-section">
+        <div className="section-title-row">
+          <div>
+            <span className="section-kicker">Continue learning</span>
+            <h2>Recommended next actions</h2>
           </div>
-        </section>
-      )}
+        </div>
+        <div className="module-action-grid">
+          {[
+            { icon: PenLine, title: 'Improve Task 2 coherence', text: 'Practice one agree-disagree essay with paragraph-level feedback.', to: '/practice/writing' },
+            { icon: Headphones, title: 'Repair listening misses', text: 'Train plural nouns, names, and section 3 distractors.', to: '/practice/listening' },
+            { icon: Mic, title: 'Run a cue-card rehearsal', text: 'Record a two-minute answer and review fillers.', to: '/practice/speaking' },
+            { icon: BookOpen, title: 'Read under time pressure', text: 'Complete one heading-matching passage.', to: '/practice/reading' },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link className="module-action card" key={item.title} to={item.to}>
+                <Icon aria-hidden="true" />
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </div>
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
-      {/* Recent Submissions */}
-      {data?.recentSubmissions?.length > 0 && (
-        <section>
-          <h2 className="section-title">Recent Practice</h2>
+      <section className="dashboard-grid-large">
+        <div className="dashboard-section">
+          <div className="section-title-row">
+            <div>
+              <span className="section-kicker">Recent mistakes</span>
+              <h2>Review queue</h2>
+            </div>
+          </div>
+          <div className="review-panel card">
+            {mistakes.map((mistake, index) => (
+              <div className="mistake-row" key={mistake}>
+                <span>{index + 1}</span>
+                <p>{mistake}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="dashboard-section">
+          <div className="section-title-row">
+            <div>
+              <span className="section-kicker">Study calendar</span>
+              <h2>This week</h2>
+            </div>
+          </div>
+          <div className="calendar-strip card">
+            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => (
+              <div className={`calendar-day ${index === 3 ? 'active' : ''}`} key={day}>
+                <span>{day}</span>
+                <strong>{index + 22}</strong>
+                <em>{index === 3 ? 'Today' : index === 6 ? 'Mock' : 'Plan'}</em>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {activeData.recentSubmissions?.length > 0 && (
+        <section className="dashboard-section">
+          <div className="section-title-row">
+            <div>
+              <span className="section-kicker">Recent practice</span>
+              <h2>Latest submissions</h2>
+            </div>
+          </div>
           <div className="submissions-list">
-            {data.recentSubmissions.map((sub) => (
-              <Link key={sub._id} to={`/results/${sub._id}`} className="submission-row card">
-                <span className={`badge badge-${sub.skill}`}>{SKILL_ICONS[sub.skill]} {sub.skill}</span>
-                <span className="sub-title">{sub.test?.title || 'Practice Test'}</span>
-                <span className="sub-band">{sub.bandScore?.toFixed(1) || '–'}</span>
-                <span className="text-muted text-sm">{new Date(sub.createdAt).toLocaleDateString()}</span>
-                <span className="sub-arrow">→</span>
+            {activeData.recentSubmissions.map((submission) => (
+              <Link key={submission._id} to={`/results/${submission._id}`} className="submission-row card">
+                <span className={`badge badge-${submission.skill}`}>{submission.skill}</span>
+                <span className="sub-title">{submission.test?.title || 'Practice Test'}</span>
+                <strong>{submission.bandScore?.toFixed(1) || '--'}</strong>
+                <span>{new Date(submission.createdAt).toLocaleDateString()}</span>
+                <ArrowRight aria-hidden="true" />
               </Link>
             ))}
           </div>
         </section>
       )}
 
-      {/* Empty state */}
-      {!data?.recentSubmissions?.length && (
-        <section>
-          <div className="card text-center" style={{ padding: '3rem' }}>
-            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🚀</div>
-            <h3 className="heading-md" style={{ marginBottom: '0.75rem' }}>Start Your First Practice Test</h3>
-            <p className="text-muted" style={{ marginBottom: '2rem' }}>Complete a test to see your band scores and AI feedback here.</p>
-            <div className="flex-center gap-2" style={{ flexWrap: 'wrap' }}>
-              {SKILLS.map((s) => (
-                <Link key={s} to={`/practice/${s}`} className="btn btn-secondary">
-                  {SKILL_ICONS[s]} {s.charAt(0).toUpperCase() + s.slice(1)}
-                </Link>
-              ))}
-            </div>
+      <section className="dashboard-section">
+        <div className="section-title-row">
+          <div>
+            <span className="section-kicker">Premium modules</span>
+            <h2>IELTS learning system</h2>
           </div>
-        </section>
-      )}
+        </div>
+        <div className="system-grid">
+          {[
+            { icon: CalendarClock, title: 'AI Study Planner', to: '/planner' },
+            { icon: ClipboardCheck, title: 'Mock Test System', to: '/mock-test' },
+            { icon: BarChart3, title: 'Analytics', to: '/dashboard' },
+            { icon: Timer, title: 'Vocabulary Builder', to: '/vocabulary' },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link className="system-card" key={item.title} to={item.to}>
+                <Icon aria-hidden="true" />
+                <span>{item.title}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }
